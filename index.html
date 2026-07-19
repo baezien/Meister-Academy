@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="ko" style="scroll-behavior: smooth;"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        try {
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        "colors": {
+                            "primary": "#1428a0",
+                            "primary-container": "#1a2c8a",
+                            "on-primary": "#ffffff",
+                            "secondary": "#3e8ed0",
+                            "surface": "#060B1F",
+                            "surface-container-low": "rgba(255, 255, 255, 0.03)",
+                            "surface-container": "rgba(255, 255, 255, 0.05)",
+                            "surface-container-high": "rgba(255, 255, 255, 0.08)",
+                            "surface-container-highest": "rgba(255, 255, 255, 0.12)",
+                            "outline": "#757685",
+                            "outline-variant": "#454653",
+                            "on-surface": "#ffffff",
+                            "on-surface-variant": "#a1a1aa",
+                            "border-subtle": "rgba(255, 255, 255, 0.1)",
+                            "error": "#ffb4ab",
+                            "error-container": "#93000a",
+                            "status-live": "#00AA6C"
+                        },
+                        "borderRadius": {
+                            "DEFAULT": "0.25rem",
+                            "lg": "0.5rem",
+                            "xl": "16px",
+                            "2xl": "24px",
+                            "3xl": "32px",
+                            "full": "9999px"
+                        },
+                        "spacing": {
+                            "margin-mobile": "24px",
+                            "unit": "4px",
+                            "margin-desktop": "80px",
+                            "card-padding": "32px",
+                            "gutter": "24px"
+                        },
+                        "fontFamily": {
+                            "display-lg": ["Hanken Grotesk"],
+                            "body-lg": ["Hanken Grotesk"],
+                            "label-sm": ["JetBrains Mono"],
+                            "headline-md": ["Hanken Grotesk"],
+                            "headline-lg-mobile": ["Hanken Grotesk"],
+                            "body-md": ["Hanken Grotesk"],
+                            "headline-lg": ["Hanken Grotesk"]
+                        },
+                        animation: {
+                            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                            'scan-light': 'scanLight 3s linear infinite',
+                            'fade-in': 'fadeIn 0.5s ease-out forwards',
+                            'fade-out': 'fadeOut 0.5s ease-in forwards',
+                            'glow-pulse': 'glowPulse 3s ease-in-out infinite',
+                            'float-slow': 'float 6s ease-in-out infinite',
+                            'zoom-slow': 'zoomSlow 20s ease-in-out infinite alternate',
+                        },
+                        keyframes: {
+                            scanLight: {
+                                '0%': { transform: 'translateY(-100%)' },
+                                '100%': { transform: 'translateY(400px)' },
+                            },
+                            fadeIn: {
+                                'from': { opacity: '0', transform: 'translateY(10px)' },
+                                'to': { opacity: '1', transform: 'translateY(0)' }
+                            },
+                            fadeOut: {
+                                'from': { opacity: '1' },
+                                'to': { opacity: '0' }
+                            },
+                            glowPulse: {
+                                '0%, 100%': { boxShadow: '0 0 0px rgba(20, 40, 160, 0)', transform: 'scale(1)' },
+                                '50%': { boxShadow: '0 0 20px rgba(62, 142, 208, 0.3)', transform: 'scale(1.02)' }
+                            },
+                            float: {
+                                '0%, 100%': { transform: 'translateY(0)' },
+                                '50%': { transform: 'translateY(-10px)' }
+                            },
+                            zoomSlow: {
+                                'from': { transform: 'scale(1.05)' },
+                                'to': { transform: 'scale(1.15)' }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (_e) {}
+    </script>
+<style>
+        :root {
+            --anim-slow: 0.8s;
+            --anim-med: 0.5s;
+            --anim-fast: 0.3s;
+        }
+
+        .bg-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity var(--anim-slow) cubic-bezier(0.16, 1, 0.3, 1), transform var(--anim-slow) cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        
+        .reveal-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-text > * {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp var(--anim-slow) forwards cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hero-text > *:nth-child(1) { animation-delay: 0.1s; }
+        .hero-text > *:nth-child(2) { animation-delay: 0.3s; }
+        .hero-text > *:nth-child(3) { animation-delay: 0.5s; }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .interactive-card {
+            transition: transform var(--anim-fast) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--anim-fast) ease, border-color var(--anim-fast) ease;
+        }
+        @media (hover: hover) {
+            .interactive-card:hover {
+                transform: translateY(-4px) scale(1.01);
+                box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+            }
+        }
+        .interactive-card:active {
+            transform: scale(0.98);
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(62, 142, 208, 0.6), transparent);
+            box-shadow: 0 0 15px rgba(62, 142, 208, 0.8);
+            animation: scanLight 4s linear infinite;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+        }
+
+        .bg-grid-auth {
+            background-size: 20px 20px;
+            background-image: linear-gradient(to right, rgba(62, 142, 208, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(62, 142, 208, 0.05) 1px, transparent 1px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        
+        #main-portal {
+            display: none;
+        }
+
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scroll-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Essential Glassmorphism & Centering Styles */
+        .glass-portal-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface overflow-x-hidden selection:bg-primary selection:text-white">
+<div class="bg-grain"></div>
+<!-- 1. Security Gate Screen -->
+<div class="fixed inset-0 z-[100] flex items-center justify-center bg-surface transition-all duration-700 overflow-hidden" id="security-gate">
+<!-- Midnight navy high-tech background with Samsung Blue accents -->
+<div class="absolute inset-0 bg-[#060B1F] bg-grid">
+<div class="absolute inset-0 bg-gradient-to-tr from-primary/30 via-transparent to-secondary/10"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[140px] animate-pulse-slow"></div>
+</div>
+<!-- Security Card Container (Perfectly Centered) -->
+<div class="relative z-10 w-full max-w-[420px] px-margin-mobile">
+<div class="relative glass-portal-card rounded-[40px] p-10 overflow-hidden animate-fade-in">
+<!-- Animated Background Particle Grid -->
+<div class="absolute inset-0 bg-grid-auth opacity-30 pointer-events-none"></div>
+<!-- Horizontal Scanner Line -->
+<div class="scanner-line"></div>
+<div class="relative z-10 flex flex-col items-center text-center">
+<!-- Icon Unit -->
+<div class="relative mb-10">
+<div class="w-20 h-20 rounded-3xl bg-primary/20 border border-primary/30 flex items-center justify-center animate-pulse-slow">
+<span class="material-symbols-outlined text-secondary text-[40px] fill-1">lock</span>
+</div>
+<div class="absolute -top-1 -right-1 w-4 h-4 bg-status-live rounded-full border-2 border-surface animate-pulse"></div>
+</div>
+<!-- Headers -->
+<div class="space-y-3 mb-10">
+<p class="text-[12px] font-bold tracking-[0.4em] text-secondary/80 uppercase">Authorized Access Only</p>
+<h1 class="text-[34px] md:text-[38px] font-extrabold text-white tracking-tight leading-[1.1]">
+                        SAMSUNG<br/>MEISTER ACADEMY
+                    </h1>
+<p class="text-on-surface-variant text-sm px-4 leading-relaxed mt-6">
+                        교육 참여자를 위한 보안 접속 페이지입니다.<br/>발급받은 입장 코드를 입력해 주세요.
+                    </p>
+</div>
+<!-- Input Area -->
+<form class="w-full space-y-5" id="access-form">
+<div class="relative group">
+<div class="absolute inset-y-0 left-6 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline group-focus-within:text-secondary transition-colors">key</span>
+</div>
+<input class="w-full bg-white/5 border border-white/10 rounded-2xl py-4.5 pl-16 pr-6 text-white font-bold tracking-[0.2em] placeholder:text-outline/50 placeholder:tracking-normal focus:ring-2 focus:ring-secondary/50 focus:border-secondary outline-none transition-all" id="access-code" placeholder="ACCESS CODE" style="background: rgba(255,255,255,0.05);" type="password"/>
+</div>
+<button class="w-full bg-primary hover:bg-primary-container text-white font-bold py-4.5 rounded-2xl shadow-lg shadow-primary/30 flex items-center justify-center gap-3 transition-all active:scale-95 group animate-glow-pulse" type="submit">
+                        보안 포털 입장
+                        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<div class="h-4">
+<p class="text-error text-xs font-semibold opacity-0 transition-opacity duration-300" id="error-msg">잘못된 코드입니다. 다시 시도해 주세요.</p>
+</div>
+</form>
+<!-- Footer within card -->
+<div class="mt-8 pt-8 border-t border-white/5 w-full flex justify-between items-center px-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-status-live rounded-full shadow-[0_0_8px_rgba(0,170,108,0.6)]"></span>
+<span class="text-[10px] text-on-surface-variant font-bold tracking-wider uppercase">Secure Connection</span>
+</div>
+<span class="text-[10px] text-outline font-medium tracking-tight">© 2026 SAMSUNG ELECTRONICS</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 2. Main Portal Content (Initially Hidden) -->
+<div class="mb-20 md:mb-0" id="main-portal">
+<main class="pt-16 max-w-[1280px] mx-auto pb-24">
+<!-- 1. Hero Section -->
+<section class="relative h-[500px] md:h-[600px] w-full overflow-hidden mb-12">
+<img alt="Semiconductor Wafer" class="absolute inset-0 w-full h-full object-cover z-0 animate-zoom-slow origin-center" src="https://lh3.googleusercontent.com/aida/AP1WRLsZemHWzJalrfiDe7bATnbOirnRIE8SYYtd6S9rrXLetZ345x1BMQQzcrs6br5uKbwSK2goR9KbME5Yw0f2tNScQ5Om9ii55VuBz4yXYoAK8TvBdbtRVEUmMvt-b1kNU9r_D9Wwz4o_EJRJNMYo1WZ0Ej2JM5MIIuGMLk9wChIgiD7vQs2SMdm4mLMy8YuLR1lcpRvUVkpV6D2WtqtQPgfHQWb2FQqC_WIk40OopbXGebSWMjLDJqTiZnU"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#060B1F] via-[#060B1F]/60 to-transparent pointer-events-none"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent pointer-events-none"></div>
+<div class="relative h-full flex flex-col justify-end px-6 md:px-margin-desktop pb-16 text-white max-w-4xl z-10 hero-text md:max-w-none">
+<div class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold tracking-widest uppercase mb-6 w-max">
+                    2026 Summer Session
+                </div>
+<h2 class="font-display-lg text-[40px] md:text-[64px] font-extrabold mb-6 leading-[1.1] tracking-tight text-white drop-shadow-lg">
+                    '26년 하계 삼성 <span class="inline-block">마이스터고 아카데미</span>
+</h2>
+<p class="font-body-lg text-lg md:text-xl text-white/80 max-w-2xl font-medium leading-relaxed drop-shadow-md">
+                    미래 반도체 인재를 위한 10일간의 여정.<br/>기술의 정점에서 미래를 설계하는 여러분들을 환영합니다.
+                </p>
+</div>
+</section>
+<div class="mt-12 md:mt-20 space-y-24 md:space-y-32 px-4 md:px-margin-desktop">
+<!-- 2. Education Schedule -->
+<section class="scroll-mt-36 reveal-item p-6 md:p-12 glass-portal-card rounded-[32px]" id="schedule-section">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+<div>
+<div class="flex items-center gap-2 mb-3">
+<span class="w-8 h-1 bg-primary rounded-full"></span>
+<span class="text-secondary font-bold tracking-widest text-xs uppercase">Curriculum</span>
+</div>
+<h3 class="font-headline-lg text-3xl md:text-4xl font-bold text-white tracking-tight">교육 상세 일정</h3>
+</div>
+<div class="flex bg-white/5 rounded-full p-1.5 relative w-full md:w-auto" id="grade-selector">
+<button class="px-8 py-2.5 rounded-full font-bold text-white bg-primary shadow-lg shadow-primary/40 z-10 flex-1 md:flex-none transition-all duration-300 animate-glow-pulse" data-grade="2">2학년</button>
+<button class="px-8 py-2.5 rounded-full font-semibold text-on-surface-variant hover:text-white flex-1 md:flex-none transition-all duration-300" data-grade="3">3학년</button>
+</div>
+</div>
+<div class="mb-12 overflow-x-auto scroll-hide -mx-6 px-6 md:mx-0 md:px-0">
+<div class="flex gap-3 min-w-max pb-4 relative" id="day-selector">
+<button class="interactive-card px-6 py-4 rounded-2xl font-bold bg-primary text-white shadow-xl shadow-primary/30 text-center min-w-[90px] transition-all duration-300 animate-glow-pulse" data-day="1">
+<span class="block text-lg mb-1">Day 1</span>
+<span class="text-[11px] opacity-80 font-medium">7.22(수)</span>
+</button>
+<button class="interactive-card px-6 py-4 rounded-2xl font-semibold glass-portal-card text-on-surface-variant border border-white/10 text-center min-w-[90px] transition-all duration-300" data-day="2"><span class="block text-lg mb-1">Day 2</span><span class="text-[11px] font-medium">7.23(목)</span></button>
+<button class="interactive-card px-6 py-4 rounded-2xl font-semibold glass-portal-card text-on-surface-variant border border-white/10 text-center min-w-[90px] transition-all duration-300" data-day="3"><span class="block text-lg mb-1">Day 3</span><span class="text-[11px] font-medium">7.24(금)</span></button>
+<button class="interactive-card px-6 py-4 rounded-2xl font-semibold glass-portal-card text-on-surface-variant border border-white/10 text-center min-w-[90px] transition-all duration-300" data-day="4"><span class="block text-lg mb-1">Day 4</span><span class="text-[11px] font-medium">7.27(월)</span></button>
+<button class="interactive-card px-6 py-4 rounded-2xl font-semibold glass-portal-card text-on-surface-variant border border-white/10 text-center min-w-[90px] transition-all duration-300" data-day="5"><span class="block text-lg mb-1">Day 5</span><span class="text-[11px] font-medium">7.28(화)</span></button>
+</div>
+</div>
+<div class="space-y-6 relative before:absolute before:left-[40px] before:top-4 before:bottom-4 before:w-[2px] before:bg-white/10 transition-opacity duration-300" id="timeline-container">
+<!-- Dynamic Content Loaded by JS -->
+</div>
+</section>
+<!-- 3. Dining Section -->
+<section class="scroll-mt-36 reveal-item p-6 md:p-12 glass-portal-card rounded-[32px]" id="dining-section">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+<div>
+<div class="flex items-center gap-2 mb-3">
+<span class="w-8 h-1 bg-primary rounded-full"></span>
+<span class="text-secondary font-bold tracking-widest text-xs uppercase">Cafeteria</span>
+</div>
+<h3 class="font-headline-lg text-3xl md:text-4xl font-bold text-white tracking-tight mb-2">오늘의 점심 메뉴</h3>
+<p class="font-body-md text-on-surface-variant text-lg">원하는 코너를 선택하여 식사하세요</p>
+</div>
+<div class="flex items-center gap-2 text-white font-bold font-label-sm bg-primary px-5 py-3 rounded-2xl backdrop-blur-sm border border-white/10 shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-lg">schedule</span>
+                        12:00 - 13:00
+                    </div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="interactive-card bg-white/5 rounded-3xl border border-white/10 overflow-hidden shadow-sm cursor-pointer group">
+<div class="h-64 overflow-hidden relative">
+<img alt="갈비탕" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida/AP1WRLvL4hOi6Ooags2Epjaqz3v4DCooVOYKsDk6BENZkYislhq9SGZlB9_VEL8hn3D6d_VNQXMInBcnTFzUYZbS3_AoXKJGIk1X2SRurEHg9wFutF6Da18pdf5hsttxbNbMwkuyctz1chdjFOGzoj5Tx_y5D32z3HFYpdqx433aqED66pSPZ9gDXZ9Fx90Qcu7OX6VW7Y1H_LtdxErmQ2OayHTNElK4RZkBXgWkCksgpVvRWn3YC6wXwifuqbC7"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300"></div>
+<div class="absolute top-6 left-6 bg-white/10 backdrop-blur-md text-white text-[11px] px-4 py-1.5 rounded-full font-extrabold tracking-wider border border-white/20 shadow-sm">CORNER A</div>
+<div class="absolute top-6 right-6 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center shadow-lg transform translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300"><span class="material-symbols-outlined text-[20px]">check</span></div>
+</div>
+<div class="p-8">
+<h4 class="text-2xl font-bold text-white mb-4 group-hover:text-secondary transition-colors">갈비탕 / 백미밥 / 김치</h4>
+<div class="flex flex-wrap gap-2">
+<span class="bg-white/5 border border-white/10 px-4 py-2 rounded-xl text-sm font-medium text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">restaurant</span>The UniverSE 지하1층 카페테리아
+                                </span>
+</div>
+</div>
+</div>
+<div class="bg-white/3 rounded-3xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center p-12 text-center min-h-[400px]">
+<div class="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center border border-white/10 mb-6">
+<span class="material-symbols-outlined text-white/20 text-[32px]">restaurant</span>
+</div>
+<h4 class="text-xl font-bold text-on-surface-variant mb-2">업데이트 예정</h4>
+<p class="text-sm text-outline">7/27 - 7/30 메뉴는 곧 업데이트될 예정입니다.</p>
+</div>
+</div>
+</section>
+<!-- 4. Shuttle -->
+<section class="scroll-mt-36 reveal-item p-6 md:p-12 glass-portal-card rounded-[32px]" id="shuttle-section">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+<div>
+<div class="flex items-center gap-2 mb-3">
+<span class="w-8 h-1 bg-primary rounded-full"></span>
+<span class="text-secondary font-bold tracking-widest text-xs uppercase">Transport</span>
+</div>
+<h3 class="font-headline-lg text-3xl md:text-4xl font-bold text-white tracking-tight mb-2">셔틀버스 안내</h3>
+<p class="font-body-md text-on-surface-variant text-lg">귀가 및 복귀를 위한 삼성전자 회사 셔틀버스 노선 안내</p>
+</div>
+<div class="flex items-center gap-2 text-error font-bold font-label-sm bg-error-container/20 px-5 py-3 rounded-2xl border border-error-container/30">
+<span class="material-symbols-outlined text-lg">event_available</span>
+                        매주 금요일만 운행
+                    </div>
+</div>
+<div class="glass-portal-card rounded-3xl overflow-hidden border border-white/10">
+<div class="overflow-x-auto scroll-hide">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-white/5 border-b border-white/10">
+<th class="px-8 py-4 text-xs font-bold text-outline uppercase tracking-widest">도착지 (Destination)</th>
+<th class="px-8 py-4 text-xs font-bold text-outline uppercase tracking-widest text-right">출발 시간 (Time)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5">
+<tr class="hover:bg-white/5 transition-colors"><td class="px-8 py-5"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-secondary text-xl">directions_bus</span><span class="font-bold text-white">광명역</span></div></td><td class="px-8 py-5 text-right font-label-sm text-secondary">17:00</td></tr>
+<tr class="hover:bg-white/5 transition-colors"><td class="px-8 py-5"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-secondary text-xl">directions_bus</span><span class="font-bold text-white">동탄역</span></div></td><td class="px-8 py-5 text-right font-label-sm text-secondary">17:20</td></tr>
+<tr class="hover:bg-white/5 transition-colors"><td class="px-8 py-5"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-secondary text-xl">directions_bus</span><span class="font-bold text-white">양재역</span></div></td><td class="px-8 py-5 text-right font-label-sm text-secondary">17:40</td></tr>
+<tr class="hover:bg-white/5 transition-colors"><td class="px-8 py-5"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-secondary text-xl">directions_bus</span><span class="font-bold text-white">영통역</span></div></td><td class="px-8 py-5 text-right font-label-sm text-secondary">18:00</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Nav -->
+<nav class="md:hidden fixed bottom-0 w-full h-20 bg-surface/80 backdrop-blur-xl border-t border-white/10 z-50 shadow-[0_-8px_30px_rgba(0,0,0,0.4)] flex justify-around items-center px-6 pb-safe">
+<a class="nav-item active flex flex-col items-center justify-center text-white font-bold cursor-pointer" href="#schedule-section"><span class="material-symbols-outlined text-[24px] mb-1">calendar_today</span><span class="font-label-sm text-[10px] tracking-wider">일정</span></a>
+<a class="nav-item flex flex-col items-center justify-center text-on-surface-variant hover:text-white cursor-pointer" href="#dining-section"><span class="material-symbols-outlined text-[24px] mb-1 font-light">restaurant</span><span class="font-label-sm text-[10px] tracking-wider">식사</span></a>
+<a class="nav-item flex flex-col items-center justify-center text-on-surface-variant hover:text-white cursor-pointer" href="#shuttle-section"><span class="material-symbols-outlined text-[24px] mb-1 font-light">directions_bus</span><span class="font-label-sm text-[10px] tracking-wider">셔틀</span></a>
+<a class="nav-item flex flex-col items-center justify-center text-on-surface-variant hover:text-white cursor-pointer" href="#security-section"><span class="material-symbols-outlined text-[24px] mb-1 font-light">security</span><span class="font-label-sm text-[10px] tracking-wider">보안</span></a>
+<a class="nav-item flex flex-col items-center justify-center text-on-surface-variant hover:text-white cursor-pointer" href="#contacts-section"><span class="material-symbols-outlined text-[24px] mb-1 font-light">call</span><span class="font-label-sm text-[10px] tracking-wider">문의</span></a>
+</nav>
+</div>
+<script>
+    // Security Logic
+    const gate = document.getElementById('security-gate');
+    const portal = document.getElementById('main-portal');
+    const form = document.getElementById('access-form');
+    const input = document.getElementById('access-code');
+    const error = document.getElementById('error-msg');
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (input.value === 'academy26') {
+            gate.classList.add('animate-fade-out');
+            setTimeout(() => {
+                gate.style.display = 'none';
+                portal.style.display = 'block';
+                portal.classList.add('animate-fade-in');
+                window.scrollTo(0, 0);
+                initializePortal();
+            }, 500);
+        } else {
+            error.style.opacity = '1';
+            input.classList.add('border-error');
+            input.classList.add('ring-error/50');
+            setTimeout(() => {
+                error.style.opacity = '0';
+                input.classList.remove('border-error');
+                input.classList.remove('ring-error/50');
+            }, 3000);
+        }
+    });
+
+    function initializePortal() {
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px 0px -5% 0px',
+            threshold: 0.1
+        };
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-item').forEach(el => revealObserver.observe(el));
+        
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('section');
+        
+        window.addEventListener('scroll', () => {
+            let current = "";
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (window.pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active', 'text-white', 'font-bold');
+                item.classList.add('text-on-surface-variant');
+                const href = item.getAttribute('href').substring(1);
+                if (href === current) {
+                    item.classList.add('active', 'text-white', 'font-bold');
+                    item.classList.remove('text-on-surface-variant');
+                }
+            });
+        });
+
+        updateTimeline();
+    }
+
+    const scheduleData = {
+        "2": {
+            "1": [{ time: "13:00~17:00", title: "기숙사 이동", place: "해피홈기숙사" }],
+            "2": [
+                { time: "08:30~08:55", title: "교육장소 이동", place: "The UniverSE" },
+                { time: "08:55~09:25", title: "보안스티커 부착", place: "The UniverSE 401호" },
+                { time: "09:25~12:00", title: "오전 강의", place: "The UniverSE 401호" },
+                { time: "12:00~13:00", title: "점심 식사", place: "The UniverSE 지하 1층" },
+                { time: "13:00~16:00", title: "오후 강의", place: "The UniverSE 401호" }
+            ],
+            "3": [
+                { time: "08:30~09:00", title: "교육장소 이동 및 수업 준비", place: "The UniverSE" },
+                { time: "09:00~12:00", title: "오전 강의", place: "The UniverSE 401호" },
+                { time: "12:00~12:30", title: "기숙사 이동", place: "해피홈기숙사" },
+                { time: "12:30~13:30", title: "귀가 준비 셔틀버스 탑승", place: "해피홈기숙사" }
+            ],
+            "4": [
+                { time: "08:05~09:00", title: "이동/준비", place: "DS에듀센터 평택 4층" },
+                { time: "09:00~12:00", title: "오전 강의", place: "402호(A), 410호(B)" },
+                { time: "12:00~13:00", title: "점심 식사", place: "기술동" },
+                { time: "13:00~16:00", title: "오후 강의", place: "DS에듀센터 평택" }
+            ],
+            "5": "4"
+        },
+        "3": {
+            "1": [{ time: "13:00~17:00", title: "기숙사 이동", place: "해피홈기숙사" }],
+            "2": [
+                { time: "08:05~08:30", title: "교육장소 이동", place: "The UniverSE" },
+                { time: "08:30~09:00", title: "보안스티커 부착", place: "The UniverSE 201호" },
+                { time: "09:00~12:00", title: "오전 강의", place: "The UniverSE 201호" },
+                { time: "12:00~13:00", title: "점심 식사", place: "The UniverSE 지하 1층" },
+                { time: "13:00~16:00", title: "오후 강의", place: "The UniverSE 201호" }
+            ],
+            "3": [
+                { time: "08:05~09:00", title: "교육장소 이동 및 수업 준비", place: "The UniverSE" },
+                { time: "09:00~12:00", title: "오전 강의", place: "The UniverSE 201호" },
+                { time: "12:00~12:30", title: "기숙사 이동", place: "해피홈기숙사" },
+                { time: "12:30~13:30", title: "귀가 준비 셔틀버스 탑승", place: "해피홈기숙사" }
+            ],
+            "4": [
+                { time: "08:30~09:00", title: "이동/준비", place: "DS에듀센터 동탄 2층" },
+                { time: "09:00~12:00", title: "오전 강의", place: "에듀홀" },
+                { time: "12:00~13:00", title: "점심 식사", place: "기술동" },
+                { time: "13:00~16:00", title: "오후 강의", place: "DS에듀센터 동탄" }
+            ],
+            "5": "4"
+        }
+    };
+
+    let currentGrade = "2";
+    let currentDay = "1";
+
+    function updateTimeline() {
+        const container = document.getElementById('timeline-container');
+        if (!container) return;
+        let data = scheduleData[currentGrade][currentDay];
+        if (typeof data === "string") data = scheduleData[currentGrade][data];
+        
+        container.style.opacity = '0';
+        
+        setTimeout(() => {
+            container.innerHTML = "";
+            data.forEach((item, index) => {
+                const isLunch = item.title.includes("점심");
+                const timeParts = item.time.split('~');
+                const startTime = timeParts[0];
+                const amPm = parseInt(startTime.split(':')[0]) < 12 ? 'AM' : 'PM';
+
+                if (isLunch) {
+                    const lunchHtml = `
+                        <div class="relative pl-24 py-4 timeline-item" style="animation: fadeUp 0.5s ${index * 0.1}s forwards; opacity: 0; transform: translateY(10px)">
+                            <div class="absolute left-[34px] top-1/2 -translate-y-1/2 w-4 h-4 bg-secondary rounded-full ring-4 ring-surface shadow-sm z-10"></div>
+                            <div class="text-secondary font-bold text-lg flex items-center gap-3">
+                                <span class="bg-secondary/20 text-secondary px-3 py-1 rounded-full text-xs font-label-sm border border-secondary/20">${item.time}</span>
+                                ${item.title} <span class="text-sm font-medium opacity-70 ml-2 text-on-surface-variant">${item.place}</span>
+                            </div>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', lunchHtml);
+                } else {
+                    const itemHtml = `
+                        <div class="relative pl-24 timeline-item" style="animation: fadeUp 0.5s ${index * 0.1}s forwards; opacity: 0; transform: translateY(10px)">
+                            <div class="absolute left-0 top-1 w-[80px] h-[80px] ${index === 0 ? 'bg-primary text-white shadow-xl shadow-primary/30' : 'bg-white/5 border border-white/10 text-white shadow-sm'} rounded-2xl flex flex-col items-center justify-center z-10 transition-all duration-300">
+                                <span class="font-label-sm text-[11px] ${index === 0 ? 'opacity-80' : 'text-on-surface-variant'} font-bold">${amPm}</span>
+                                <span class="font-headline-md text-xl font-bold leading-none mt-1">${startTime}</span>
+                            </div>
+                            <div class="interactive-card bg-white/3 p-6 md:p-8 rounded-3xl border border-white/10 group">
+                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                    <div>
+                                        <h4 class="text-xl font-bold text-white mb-2 group-hover:text-secondary transition-colors duration-300">${item.title}</h4>
+                                        <p class="font-body-md text-on-surface-variant flex items-center gap-2 text-sm">
+                                            <span class="material-symbols-outlined text-[18px] opacity-70">location_on</span>
+                                            ${item.place}
+                                        </p>
+                                    </div>
+                                    ${item.title.includes("강의") ? '<span class="text-[10px] text-secondary bg-secondary/10 px-3 py-1.5 rounded-full self-start md:self-center font-bold tracking-wide border border-secondary/20">전공 교육</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', itemHtml);
+                }
+            });
+            container.style.opacity = '1';
+        }, 300);
+    }
+
+    document.getElementById('grade-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        currentGrade = btn.dataset.grade;
+        document.querySelectorAll('#grade-selector button').forEach(b => {
+            b.className = 'px-8 py-2.5 rounded-full font-semibold text-on-surface-variant hover:text-white flex-1 md:flex-none transition-all duration-300';
+            b.classList.remove('animate-glow-pulse');
+        });
+        btn.className = 'px-8 py-2.5 rounded-full font-bold text-white bg-primary shadow-lg shadow-primary/40 z-10 flex-1 md:flex-none transition-all duration-300 animate-glow-pulse';
+        updateTimeline();
+    });
+
+    document.getElementById('day-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        currentDay = btn.dataset.day;
+        document.querySelectorAll('#day-selector button').forEach(b => {
+            b.className = 'interactive-card px-6 py-4 rounded-2xl font-semibold glass-portal-card text-on-surface-variant border border-white/10 text-center min-w-[90px] transition-all duration-300';
+            b.classList.remove('animate-glow-pulse');
+        });
+        btn.className = 'interactive-card px-6 py-4 rounded-2xl font-bold bg-primary text-white shadow-xl shadow-primary/30 text-center min-w-[90px] transition-all duration-300 animate-glow-pulse';
+        updateTimeline();
+    });
+</script>
+</body></html>
